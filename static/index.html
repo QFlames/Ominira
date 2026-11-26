@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <main aria-labelledby="app-name">
+    <h1 id="app-name"></h1>
+    <p id="status" aria-live="polite" aria-atomic="true">Speak or type a transfer request.</p>
+    <p id="heard" hidden></p>
+    <p id="speech-help" hidden>Voice recognition is unavailable. Type your transfer request below.</p>
+    <button id="speak" type="button" class="speak">Speak</button>
+    <form id="request">
+      <label for="transfer-text">Type a transfer request</label>
+      <div class="input-row">
+        <input id="transfer-text" type="text" required>
+        <button id="send" type="submit">Send</button>
+      </div>
+    </form>
+    <div class="actions">
+      <button id="repeat" type="button" disabled>Repeat</button>
+      <button id="cancel" type="button" disabled>Cancel</button>
+      <button id="yes" type="button" disabled>Yes</button>
+      <button id="no" type="button" disabled>No</button>
+    </div>
+  </main>
+</body>
+</html>

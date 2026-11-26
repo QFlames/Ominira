@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import Body, FastAPI
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictInt
 
 import bank
@@ -24,6 +27,7 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+app.mount("/app", StaticFiles(directory=Path(__file__).with_name("static"), html=True))
 
 
 class IntentRequest(BaseModel):
@@ -37,7 +41,7 @@ class ProposalRequest(BaseModel):
 
 @app.get("/")
 def home():
-    return {"message": "Blind-Safe Banking Layer is running"}
+    return RedirectResponse("/app/")
 
 
 @app.post("/intent")
@@ -58,7 +62,6 @@ def _demo_sender_id():
         if account["match_type"] == "exact" and account["name"].casefold() == "demo user"
     ]
     return senders[0]["id"] if len(senders) == 1 else None
-
 
 
 @app.get("/accounts")
@@ -126,7 +129,6 @@ def propose(
         "readback_text": f"Send \u20a6{amount} to {display_name}, {recipient_bank}. Confirm?",
         "readback_speech": " ".join([speech, *warnings, "Confirm?"]),
     }
-
 
 
 @app.post("/confirm", response_model=dict)

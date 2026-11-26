@@ -1,0 +1,96 @@
+:root {
+  --page: #f5f7fb;
+  --ink: #152035;
+  --surface: #ffffff;
+  --primary: #17397c;
+  --primary-ink: #ffffff;
+  --muted: #47566d;
+  --disabled: #e5ebf3;
+  --focus: #8a3500;
+  --font: system-ui, sans-serif;
+  --text: 1rem;
+  --heading: 1.75rem;
+  --speak-text: 2rem;
+  --zero: 0;
+  --small-gap: 0.5rem;
+  --gap: 1rem;
+  --page-padding: 1.25rem;
+  --radius: 0.75rem;
+  --border: 2px;
+  --focus-width: 3px;
+  --focus-offset: 4px;
+  --tap-height: 64px;
+  --speak-height: 30vh;
+  --speak-dynamic-height: 30dvh;
+  --content-width: 38rem;
+  --full-width: 100%;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: var(--zero);
+  background: var(--page);
+  color: var(--ink);
+  font: var(--text)/1.5 var(--font);
+}
+
+main {
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+  padding: var(--page-padding);
+  display: grid;
+  gap: var(--gap);
+}
+
+h1 { font-size: var(--heading); }
+h1, p { margin: var(--zero); }
+
+#status {
+  background: var(--surface);
+  border-inline-start: var(--focus-width) solid var(--primary);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  overflow-wrap: anywhere;
+}
+
+#heard, #speech-help { color: var(--muted); overflow-wrap: anywhere; }
+form, .input-row, .actions { display: grid; gap: var(--small-gap); }
+.input-row { grid-template-columns: minmax(0, 1fr) auto; }
+.actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+button, input {
+  min-block-size: var(--tap-height);
+  min-inline-size: var(--zero);
+  padding: var(--small-gap) var(--gap);
+  border: var(--border) solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+button { font-weight: 700; cursor: pointer; }
+button:disabled, input:disabled {
+  color: var(--muted);
+  border-color: var(--muted);
+  background: var(--disabled);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.speak {
+  inline-size: var(--full-width);
+  min-block-size: var(--speak-height);
+  min-block-size: var(--speak-dynamic-height, var(--speak-height));
+  font-size: var(--speak-text);
+}
+
+.speak:enabled, #yes:enabled {
+  color: var(--primary-ink);
+  background: var(--primary);
+}
