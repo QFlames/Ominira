@@ -58,3 +58,12 @@ def test_find_accounts_by_name(database):
     assert bank.find_accounts_by_name("Tundee") == [{**exact, "match_type": "close"}]
     assert bank.find_accounts_by_name("Tund") == [{**exact, "match_type": "close"}]
     assert bank.find_accounts_by_name("Chidi") == []
+
+
+
+def test_get_balance(database):
+    assert bank.get_balance(1) == 100_000
+    assert bank.get_balance(2) == 0
+    assert bank.get_balance(999) is None
+    bank.transfer(1, 2, 500)
+    assert bank.get_balance(1) == 99_500

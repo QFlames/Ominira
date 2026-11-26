@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, StrictInt
 
 import bank
 from auditlog import append_event
+from confirmations import ConfirmRequest, confirm_transfer
 from proposals import create_proposal
 from resolver import resolve_intent
 from validator import validate_transfer
@@ -125,3 +126,19 @@ def propose(
         "readback_text": f"Send \u20a6{amount} to {display_name}, {recipient_bank}. Confirm?",
         "readback_speech": " ".join([speech, *warnings, "Confirm?"]),
     }
+
+
+
+@app.post("/confirm", response_model=dict)
+def confirm(
+    request: ConfirmRequest = Body(openapi_examples={
+        "demo": {
+            "summary": "Copy the proposal ID and hash from POST /propose",
+            "value": {
+                "proposal_id": "paste-proposal-id-here",
+                "approval": {"type": "simulated", "proposal_hash": "paste-proposal-hash-here"},
+            },
+        },
+    }),
+):
+    return confirm_transfer(request)

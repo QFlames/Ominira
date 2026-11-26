@@ -58,10 +58,15 @@ def seed_demo_data():
 def get_account_name(account_id):
     """Return the account holder's name, or None if the ID is unknown."""
     with _database() as connection:
-        account = connection.execute(
-            "SELECT name FROM accounts WHERE id = ?", (account_id,)
-        ).fetchone()
-        return account["name"] if account else None
+        row = connection.execute("SELECT name FROM accounts WHERE id = ?", (account_id,))
+        return next((account["name"] for account in row), None)
+
+
+def get_balance(account_id):
+    """Return the balance, or None for an unknown account."""
+    with _database() as connection:
+        row = connection.execute("SELECT balance FROM accounts WHERE id = ?", (account_id,))
+        return next((account["balance"] for account in row), None)
 
 
 def transfer(from_id, to_id, amount):
@@ -112,10 +117,8 @@ def get_transactions(account_id):
 def list_accounts():
     """Return the accounts and their balances for the demo API."""
     with _database() as connection:
-        rows = connection.execute(
-            "SELECT id, name, bank_name AS bank, balance FROM accounts ORDER BY id"
-        )
-        return [dict(row) for row in rows]
+        query = "SELECT id, name, bank_name AS bank, balance FROM accounts ORDER BY id"
+        return [dict(row) for row in connection.execute(query)]
 
 
 def find_accounts_by_name(query):

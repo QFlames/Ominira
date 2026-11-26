@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from contextlib import contextmanager
 from threading import Lock
 from time import time
 from uuid import uuid4
@@ -26,10 +27,6 @@ def create_proposal(from_id, to_id, amount, validation):
     canonical = json.dumps(transfer, sort_keys=True, separators=(",", ":"))
     with _lock:
         now = time()
-        expired = [key for key, value in _proposals.items() if value["expires_at"] <= now]
-        for key in expired:
-            del _proposals[key]
-
         proposal_id = str(uuid4())
         proposal = {
             **transfer,
@@ -49,7 +46,18 @@ def get_proposal(proposal_id):
         proposal = _proposals.get(proposal_id)
         if proposal is None:
             return None
-        if proposal["expires_at"] <= time():
-            del _proposals[proposal_id]
+        if is_expired(proposal):
             return None
         return _copy(proposal)
+
+
+
+def is_expired(proposal):
+    return proposal["expires_at"] <= time()
+
+
+@contextmanager
+def edit_proposal(proposal_id):
+    """Hold the store lock throughout confirmation to prevent double spending."""
+    with _lock:
+        yield _proposals.get(proposal_id)
