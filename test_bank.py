@@ -49,3 +49,12 @@ def test_unknown_account(database, from_id, to_id):
     assert balances(database) == initial_balances
     assert bank.get_account_name(999) is None
     assert bank.get_transactions(1) == bank.get_transactions(999) == []
+
+
+def test_find_accounts_by_name(database):
+    exact = {"id": 2, "name": "Tunde Adebayo", "bank_name": "GTBank", "match_type": "exact"}
+    assert bank.find_accounts_by_name("TUNDE") == [exact]
+    assert bank.find_accounts_by_name("Tunde Adebayo") == [exact]
+    assert bank.find_accounts_by_name("Tundee") == [{**exact, "match_type": "close"}]
+    assert bank.find_accounts_by_name("Tund") == [{**exact, "match_type": "close"}]
+    assert bank.find_accounts_by_name("Chidi") == []

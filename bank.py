@@ -1,7 +1,9 @@
 """SQLite-backed mock bank. Balances and amounts use whole currency units."""
 
+import re
 import sqlite3
 from contextlib import closing, contextmanager
+from difflib import get_close_matches
 from pathlib import Path
 
 DB_PATH = Path(__file__).with_name("bank.db")
@@ -18,7 +20,7 @@ def _database():
 def seed_demo_data():
     """Create the tables and add the four demo accounts once."""
     with _database() as connection:
-        connection.execute("BEGIN")
+        connection.execute("BEGIN IMMEDIATE")
         connection.execute("""
             CREATE TABLE IF NOT EXISTS accounts (
                 id INTEGER PRIMARY KEY,
@@ -37,6 +39,8 @@ def seed_demo_data():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        if connection.execute("SELECT 1 FROM accounts LIMIT 1").fetchone():
+            return
         connection.executemany(
             """
             INSERT INTO accounts (id, name, bank_name, balance) VALUES (?, ?, ?, ?)
@@ -103,3 +107,39 @@ def get_transactions(account_id):
             (account_id,),
         )
         return [dict(row) for row in rows]
+
+
+def list_accounts():
+    """Return the accounts and their balances for the demo API."""
+    with _database() as connection:
+        rows = connection.execute(
+            "SELECT id, name, bank_name AS bank, balance FROM accounts ORDER BY id"
+        )
+        return [dict(row) for row in rows]
+
+
+def find_accounts_by_name(query):
+    """Find whole-word name matches, falling back to approximate matches."""
+    words = tuple(re.findall(r"[^\W_]+", query.casefold()))
+    if not words:
+        return []
+    with _database() as connection:
+        accounts = list(connection.execute(
+            "SELECT id, name, bank_name FROM accounts ORDER BY id"
+        ))
+
+    names = [tuple(re.findall(r"[^\W_]+", row["name"].casefold())) for row in accounts]
+    exact = [
+        row for row, name in zip(accounts, names)
+        if any(name[i:i + len(words)] == words for i in range(len(name)))
+    ]
+    if exact:
+        return [dict(row, match_type="exact") for row in exact]
+
+    options = {" ".join(name[i:i + len(words)]) for name in names for i in range(len(name))}
+    close = get_close_matches(" ".join(words), sorted(options), cutoff=0.7)
+    return [
+        dict(row, match_type="close")
+        for row, name in zip(accounts, names)
+        if any(" ".join(name[i:i + len(words)]) in close for i in range(len(name)))
+    ]
