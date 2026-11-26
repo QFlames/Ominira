@@ -1,6 +1,10 @@
-"""Validate and execute a simulated approval for a stored proposal."""
+"""Validate and execute an approval for a stored proposal."""
+
+from os import getenv
+from typing import Any
 
 import bank
+import chords
 from auditlog import append_event
 from proposals import edit_proposal, is_expired
 from pydantic import BaseModel
@@ -10,6 +14,7 @@ from validator import validate_transfer
 class Approval(BaseModel):
     type: str
     proposal_hash: str
+    chords: Any = None
 
 
 class ConfirmRequest(BaseModel):
@@ -17,8 +22,8 @@ class ConfirmRequest(BaseModel):
     approval: Approval
 
 
-def _reject(proposal_id, message):
-    append_event("confirm_rejected", {"proposal_id": proposal_id, "reason": message})
+def _reject(proposal_id, message, *, reason=None):
+    append_event("confirm_rejected", {"proposal_id": proposal_id, "reason": reason or message})
     return {"ok": False, "message": message}
 
 
@@ -31,12 +36,23 @@ def confirm_transfer(request):
             return _reject(proposal_id, "That proposal was already used.")
         if is_expired(proposal):
             return _reject(proposal_id, "That proposal expired. Create a new proposal.")
-        if request.approval.type != "simulated":
-            return _reject(proposal_id, "This demo only accepts simulated approval.")
+        mode = request.approval.type
+        if mode not in {"simulated", "passchord"}:
+            return _reject(proposal_id, "This demo only accepts simulated approval or PassChord.")
+        if mode == "simulated" and getenv("DEMO_ALLOW_SIMULATED", "1") != "1":
+            return _reject(proposal_id, "Simulated approval is disabled.")
         if request.approval.proposal_hash != proposal["proposal_hash"]:
             return _reject(proposal_id, "The approval hash does not match this proposal.")
 
         from_id, to_id, amount = proposal["from_id"], proposal["to_id"], proposal["amount"]
+        if mode == "passchord":
+            try:
+                matched = chords.verify(from_id, request.approval.chords)
+            except chords.ChordLocked:
+                return _reject(proposal_id, "Too many tries. Please wait a minute.", reason="bad_chord")
+            if not matched:
+                return _reject(proposal_id, "That chord was not right.", reason="bad_chord")
+
         validation = validate_transfer(from_id, to_id, amount)
         if not validation["ok"]:
             return _reject(proposal_id, " ".join(validation["reasons"]))
@@ -66,7 +82,7 @@ def confirm_transfer(request):
         name = f"{last_name} {given_names}".strip()
         return {
             "ok": True,
-            "approval_mode": "SIMULATED",
+            "approval_mode": mode.upper(),
             "new_balance": balance,
             "readback_speech": (
                 f"Done. {amount:,} naira sent to {name}. "

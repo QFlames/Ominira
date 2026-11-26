@@ -3,12 +3,15 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Body, FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictInt
 
 import bank
 from auditlog import append_event
+from auth_routes import demo_sender_id as _demo_sender_id
+from auth_routes import redact_credential_errors, router as auth_router
 from confirmations import ConfirmRequest, confirm_transfer
 from proposals import create_proposal
 from resolver import resolve_intent
@@ -27,6 +30,8 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(auth_router)
+app.add_exception_handler(RequestValidationError, redact_credential_errors)
 app.mount("/app", StaticFiles(directory=Path(__file__).with_name("static"), html=True))
 
 
@@ -54,14 +59,6 @@ def intent(request: IntentRequest):
     if sender_id is None:
         return {"ok": False, "message": "Could not identify a single Demo User account."}
     return {**result, "sender_id": sender_id}
-
-
-def _demo_sender_id():
-    senders = [
-        account for account in bank.find_accounts_by_name("Demo User")
-        if account["match_type"] == "exact" and account["name"].casefold() == "demo user"
-    ]
-    return senders[0]["id"] if len(senders) == 1 else None
 
 
 @app.get("/accounts")

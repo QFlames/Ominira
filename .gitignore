@@ -3,3 +3,4 @@ __pycache__
 .env
 bank.db
 audit.db
+auth.db
