@@ -47,7 +47,8 @@ main {
 }
 
 h1 { font-size: var(--heading); }
-h1, p { margin: var(--zero); }
+h1, p, ul { margin: var(--zero); }
+ul { padding-inline-start: var(--page-padding); }
 
 #status {
   background: var(--surface);
@@ -58,11 +59,11 @@ h1, p { margin: var(--zero); }
 }
 
 #heard, #speech-help { color: var(--muted); overflow-wrap: anywhere; }
-form, .input-row, .actions { display: grid; gap: var(--small-gap); }
+form, .input-row, .actions, .stack { display: grid; gap: var(--small-gap); }
 .input-row { grid-template-columns: minmax(0, 1fr) auto; }
 .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-button, input {
+button, input, select {
   min-block-size: var(--tap-height);
   min-inline-size: var(--zero);
   padding: var(--small-gap) var(--gap);
@@ -74,7 +75,7 @@ button, input {
 }
 
 button { font-weight: 700; cursor: pointer; }
-button:disabled, input:disabled {
+button:disabled, input:disabled, select:disabled {
   color: var(--muted);
   border-color: var(--muted);
   background: var(--disabled);
@@ -109,7 +110,7 @@ button:disabled, input:disabled {
   background: var(--surface);
   font-weight: 700;
 }
-.button-link[hidden] { display: none; }
+.button-link[hidden], .stack[hidden] { display: none; }
 .demo-button { min-block-size: var(--demo-height); }
 .chord-capture {
   position: fixed;
@@ -138,3 +139,8 @@ button:disabled, input:disabled {
 .pulsing { animation: chord-pulse var(--pulse-time) ease-out; }
 @keyframes chord-pulse { from { opacity: 1; } to { opacity: 0; } }
 @media (pointer: coarse) { .keyboard-note { display: none; } }
+
+.large-status { font-size: var(--heading); font-weight: 700; }
+#ledger-warning { font-weight: 700; }
+#ledger-warning:empty { position: absolute; }
+#share-url { inline-size: var(--full-width); }

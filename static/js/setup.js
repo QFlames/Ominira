@@ -59,4 +59,8 @@ capture.addEventListener("click", async () => {
   }
 });
 
+if (new URLSearchParams(location.search).get("demo") === "1") {
+  document.getElementById("back-to-transfers").href = "./?demo=1";
+}
+
 void checkStatus();

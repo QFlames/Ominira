@@ -4,7 +4,7 @@ async function post(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error("Request failed");
+  if (!response.ok) throw Object.assign(new Error("Request failed"), { status: response.status });
   return response.json();
 }
 
@@ -20,3 +20,18 @@ export async function requestChordStatus() {
 }
 
 export const enrollChord = (chords) => post("/auth/chord/enroll", { chords });
+
+async function get(path) {
+  const response = await fetch(path, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
+  if (!response.ok) throw Object.assign(new Error("Request failed"), { status: response.status });
+  return response.json();
+}
+
+export const requestObserverSettings = () => get("/observer/settings");
+export const requestObserverAccessLog = () => get("/observer/access-log");
+export const requestObserverView = (token) => get("/observer/view?" + new URLSearchParams({ token }));
+export const updateObserverSettings = (level, chords) => post("/observer/settings", { level, chords });
+export const revokeObserverAccess = (chords) => post("/observer/revoke", { chords });
+export const requestLedgerAlerts = () => get("/ledger/alerts");
+export const simulateFraud = () => post("/demo/fraud", { amount: 20_000 });
+export const resetDemo = () => post("/demo/reset", {});

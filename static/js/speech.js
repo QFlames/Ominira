@@ -6,6 +6,8 @@ export const NO_RECOGNITION = "Voice recognition is unavailable. Type your trans
 let stopListening;
 let finishSpeaking;
 
+export const isSpeaking = () => Boolean(finishSpeaking);
+
 export function cancelSpeech() {
   finishSpeaking?.();
   window.speechSynthesis?.cancel();

@@ -1,4 +1,5 @@
 import { APP_NAME } from "../config.js";
+import { watchLedger } from "./alerts.js";
 import { requestChordStatus } from "./api.js";
 import { createFlow } from "./flow.js";
 import { canListen } from "./speech.js";
@@ -18,13 +19,19 @@ const demoButton = byId("demo-approval");
 const demo = new URLSearchParams(location.search).get("demo") === "1";
 let enrolled = false;
 let setupChecked = false;
+let idle = true;
+byId("demo-link").hidden = !demo;
+if (demo) {
+  byId("owner-link").href = "./owner.html?demo=1";
+  setup.href = "./setup.html?demo=1";
+}
 
 document.title = APP_NAME;
 byId("app-name").textContent = APP_NAME;
 byId("speech-help").hidden = canListen;
 
 function showState(state) {
-  const idle = state === "idle";
+  idle = state === "idle";
   const review = state === "review";
   const ready = setupChecked && (enrolled || demo);
   speak.disabled = !idle || !ready || !canListen;
@@ -72,3 +79,5 @@ byId("request").addEventListener("submit", (event) => {
   event.preventDefault();
   flow.startTyped(input.value);
 });
+
+watchLedger(byId("ledger-warning"), () => idle);

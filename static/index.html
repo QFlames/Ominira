@@ -10,6 +10,7 @@
   <main aria-labelledby="app-name">
     <h1 id="app-name"></h1>
     <p id="status" aria-live="polite" aria-atomic="true">Speak or type a transfer request.</p>
+    <p id="ledger-warning" role="alert" aria-live="assertive"></p>
     <p id="heard" hidden></p>
     <p id="speech-help" hidden>Voice recognition is unavailable. Type your transfer request below.</p>
     <a id="setup-chord" class="button-link speak" href="./setup.html" hidden>Set up your chord</a>
@@ -30,6 +31,10 @@
     <button id="demo-approval" class="demo-button" type="button" hidden>
       Use simulated approval (demo only)
     </button>
+    <nav class="stack" aria-label="Settings">
+      <a id="owner-link" class="button-link" href="./owner.html">Who can see what</a>
+      <a id="demo-link" class="button-link" href="./demo.html?demo=1" target="_blank" rel="noopener" hidden>Demo controls (opens in a new tab)</a>
+    </nav>
   </main>
 </body>
 </html>

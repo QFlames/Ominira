@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Observer</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/observer.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Observer</h1>
+    <p>You are a read-only witness. You cannot approve or move money.</p>
+    <div>
+      <p id="observer-alert" class="large-status" role="alert" aria-live="assertive"></p>
+      <p id="observer-status" class="large-status" aria-live="polite">Checking access.</p>
+    </div>
+    <p id="integrity" hidden></p>
+    <ul id="observer-items" aria-label="Payments" hidden></ul>
+  </main>
+</body>
+</html>
