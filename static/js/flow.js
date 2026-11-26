@@ -6,7 +6,7 @@ const YES = new Set(["yes", "yeah", "confirm", "okay", "go ahead"]);
 const NO = new Set(["no", "cancel", "stop"]);
 const EXPIRED = "That took too long, so I cancelled it for your safety. Please say it again.";
 
-export function createFlow({ showStatus, showHeard, showState }) {
+export function createFlow({ showStatus, showHeard, showState, canApprove }) {
   let state = "idle";
   let sequence = 0;
   let proposal;
@@ -92,18 +92,31 @@ export function createFlow({ showStatus, showHeard, showState }) {
     void submit(text.trim(), ++sequence);
   }
 
-  async function approve() {
+  async function approve(simulated = false) {
     if (state !== "review") return;
     sequence++;
     cancelListening();
-    setState("confirming");
-    showStatus("Confirming your transfer.");
+    if (!simulated && !canApprove()) {
+      return say("Set up your chord first, or use the demo approval button.");
+    }
     try {
-      const approval = await getApproval(proposal);
-      const receipt = await requestConfirmation(proposal.proposal_id, approval);
-      if (!receipt.ok && /expired/i.test(receipt.message || "")) return finish(EXPIRED);
-      finish(receipt.readback_speech || receipt.message || "The transfer was declined.");
-    } catch {
+      let prompt;
+      while (true) {
+        setState("confirming");
+        const approval = simulated
+          ? { type: "simulated", proposal_hash: proposal.proposal_hash }
+          : await getApproval(proposal, say, prompt);
+        showStatus("Confirming your transfer.");
+        const receipt = await requestConfirmation(proposal.proposal_id, approval);
+        if (!simulated && receipt.message === "That chord was not right.") {
+          prompt = "That chord was not right. Try again.";
+          continue;
+        }
+        if (!receipt.ok && /expired/i.test(receipt.message || "")) return finish(EXPIRED);
+        return finish(receipt.readback_speech || receipt.message || "The transfer was declined.");
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return finish("Transfer cancelled.");
       finish("I could not check the result. Check your balance before trying again.");
     }
   }

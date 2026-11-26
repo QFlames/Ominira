@@ -24,6 +24,9 @@
   --speak-dynamic-height: 30dvh;
   --content-width: 38rem;
   --full-width: 100%;
+  --demo-height: 44px;
+  --pulse-size: 2rem;
+  --pulse-time: 240ms;
 }
 
 * { box-sizing: border-box; }
@@ -94,3 +97,44 @@ button:disabled, input:disabled {
   color: var(--primary-ink);
   background: var(--primary);
 }
+
+.button-link {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--tap-height);
+  padding: var(--small-gap) var(--gap);
+  border: var(--border) solid var(--primary);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 700;
+}
+.button-link[hidden] { display: none; }
+.demo-button { min-block-size: var(--demo-height); }
+.chord-capture {
+  position: fixed;
+  inset: var(--zero);
+  inline-size: var(--full-width);
+  block-size: var(--full-width);
+  max-inline-size: none;
+  max-block-size: none;
+  margin: var(--zero);
+  padding: var(--page-padding);
+  border: var(--zero);
+  background: var(--page);
+  color: var(--ink);
+  touch-action: none;
+}
+.chord-capture[open] { display: grid; place-items: center; }
+.capture-content { display: grid; gap: var(--gap); text-align: center; }
+.chord-pulse {
+  margin-inline: auto;
+  inline-size: var(--pulse-size);
+  block-size: var(--pulse-size);
+  border-radius: var(--full-width);
+  background: var(--muted);
+  opacity: 0;
+}
+.pulsing { animation: chord-pulse var(--pulse-time) ease-out; }
+@keyframes chord-pulse { from { opacity: 1; } to { opacity: 0; } }
+@media (pointer: coarse) { .keyboard-note { display: none; } }

@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Body, FastAPI
+from fastapi import Body, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -45,8 +45,8 @@ class ProposalRequest(BaseModel):
 
 
 @app.get("/")
-def home():
-    return RedirectResponse("/app/")
+def home(request: Request):
+    return RedirectResponse("/app/?demo=1" if request.query_params.get("demo") == "1" else "/app/")
 
 
 @app.post("/intent")

@@ -12,12 +12,13 @@
     <p id="status" aria-live="polite" aria-atomic="true">Speak or type a transfer request.</p>
     <p id="heard" hidden></p>
     <p id="speech-help" hidden>Voice recognition is unavailable. Type your transfer request below.</p>
-    <button id="speak" type="button" class="speak">Speak</button>
+    <a id="setup-chord" class="button-link speak" href="./setup.html" hidden>Set up your chord</a>
+    <button id="speak" type="button" class="speak" disabled>Speak</button>
     <form id="request">
       <label for="transfer-text">Type a transfer request</label>
       <div class="input-row">
-        <input id="transfer-text" type="text" required>
-        <button id="send" type="submit">Send</button>
+        <input id="transfer-text" type="text" required disabled>
+        <button id="send" type="submit" disabled>Send</button>
       </div>
     </form>
     <div class="actions">
@@ -26,6 +27,9 @@
       <button id="yes" type="button" disabled>Yes</button>
       <button id="no" type="button" disabled>No</button>
     </div>
+    <button id="demo-approval" class="demo-button" type="button" hidden>
+      Use simulated approval (demo only)
+    </button>
   </main>
 </body>
 </html>

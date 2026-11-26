@@ -1,4 +1,5 @@
 import { APP_NAME } from "../config.js";
+import { requestChordStatus } from "./api.js";
 import { createFlow } from "./flow.js";
 import { canListen } from "./speech.js";
 
@@ -12,6 +13,11 @@ const repeat = byId("repeat");
 const cancel = byId("cancel");
 const yes = byId("yes");
 const no = byId("no");
+const setup = byId("setup-chord");
+const demoButton = byId("demo-approval");
+const demo = new URLSearchParams(location.search).get("demo") === "1";
+let enrolled = false;
+let setupChecked = false;
 
 document.title = APP_NAME;
 byId("app-name").textContent = APP_NAME;
@@ -20,8 +26,10 @@ byId("speech-help").hidden = canListen;
 function showState(state) {
   const idle = state === "idle";
   const review = state === "review";
-  speak.disabled = !idle || !canListen;
-  input.disabled = send.disabled = !idle;
+  const ready = setupChecked && (enrolled || demo);
+  speak.disabled = !idle || !ready || !canListen;
+  input.disabled = send.disabled = !idle || !ready;
+  demoButton.hidden = !demo || !review;
   repeat.disabled = yes.disabled = no.disabled = !review;
   cancel.disabled = idle || state === "confirming";
 }
@@ -33,14 +41,32 @@ const flow = createFlow({
     heard.hidden = false;
   },
   showState,
+  canApprove: () => enrolled,
 });
 
 showState("idle");
-if (!canListen) status.textContent = "Type a transfer request to get started.";
+async function checkSetup() {
+  try {
+    ({ enrolled } = await requestChordStatus());
+    setup.hidden = enrolled;
+    if (!enrolled) {
+      status.textContent = "Set up your chord before approving a transfer.";
+    } else if (!canListen) {
+      status.textContent = "Type a transfer request to get started.";
+    }
+  } catch {
+    setup.hidden = false;
+    status.textContent = "I could not check your chord setup. Refresh the page to try again.";
+  }
+  setupChecked = true;
+  showState("idle");
+}
+void checkSetup();
 speak.addEventListener("click", flow.startVoice);
 repeat.addEventListener("click", flow.repeat);
 cancel.addEventListener("click", flow.cancel);
-yes.addEventListener("click", flow.approve);
+yes.addEventListener("click", () => flow.approve());
+demoButton.addEventListener("click", () => flow.approve(true));
 no.addEventListener("click", flow.cancel);
 byId("request").addEventListener("submit", (event) => {
   event.preventDefault();
