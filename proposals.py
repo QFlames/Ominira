@@ -57,7 +57,14 @@ def is_expired(proposal):
 
 
 @contextmanager
+def locked_store():
+    """Serialize confirmation, reconciliation, and demo bank writes."""
+    with _lock:
+        yield _proposals
+
+
+@contextmanager
 def edit_proposal(proposal_id):
     """Hold the store lock throughout confirmation to prevent double spending."""
-    with _lock:
-        yield _proposals.get(proposal_id)
+    with locked_store() as proposals:
+        yield proposals.get(proposal_id)

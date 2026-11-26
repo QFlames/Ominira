@@ -45,6 +45,8 @@ def status():
 
 
 async def redact_credential_errors(request: Request, error: RequestValidationError):
-    if request.url.path in {"/auth/chord/enroll", "/confirm"}:
+    if request.url.path in {
+        "/auth/chord/enroll", "/confirm", "/observer/settings", "/observer/revoke",
+    }:
         return JSONResponse(status_code=422, content={"detail": "Check the request format."})
     return await request_validation_exception_handler(request, error)

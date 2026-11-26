@@ -70,3 +70,19 @@ def verify_chain():
                 return False
             previous = saved_hash
     return True
+
+
+
+def initialize():
+    """Ensure the audit table exists before a demo reset."""
+    with _database():
+        pass
+
+
+def confirmed_events():
+    """Return confirmation timestamps and payloads in audit order."""
+    with _database() as connection:
+        return connection.execute(
+            "SELECT timestamp, details_json FROM audit_log "
+            "WHERE event_type = 'transfer_confirmed' ORDER BY id"
+        ).fetchall()

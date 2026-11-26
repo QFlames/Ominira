@@ -7,6 +7,12 @@ from difflib import get_close_matches
 from pathlib import Path
 
 DB_PATH = Path(__file__).with_name("bank.db")
+DEMO_ACCOUNTS = [
+    (1, "Demo User", "Demo Bank", 100_000),
+    (2, "Tunde Adebayo", "GTBank", 0),
+    (3, "Ngozi Okafor", "Access Bank", 0),
+    (4, "Musa Ibrahim", "Zenith", 0),
+]
 
 
 @contextmanager
@@ -46,12 +52,7 @@ def seed_demo_data():
             INSERT INTO accounts (id, name, bank_name, balance) VALUES (?, ?, ?, ?)
             ON CONFLICT(id) DO NOTHING
             """,
-            [
-                (1, "Demo User", "Demo Bank", 100_000),
-                (2, "Tunde Adebayo", "GTBank", 0),
-                (3, "Ngozi Okafor", "Access Bank", 0),
-                (4, "Musa Ibrahim", "Zenith", 0),
-            ],
+            DEMO_ACCOUNTS,
         )
 
 

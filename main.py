@@ -13,6 +13,8 @@ from auditlog import append_event
 from auth_routes import demo_sender_id as _demo_sender_id
 from auth_routes import redact_credential_errors, router as auth_router
 from confirmations import ConfirmRequest, confirm_transfer
+from ledger_routes import demo_router, router as ledger_router
+from observer import router as observer_router
 from proposals import create_proposal
 from resolver import resolve_intent
 from validator import validate_transfer
@@ -30,7 +32,8 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
-app.include_router(auth_router)
+for router in (auth_router, ledger_router, observer_router, demo_router):
+    app.include_router(router)
 app.add_exception_handler(RequestValidationError, redact_credential_errors)
 app.mount("/app", StaticFiles(directory=Path(__file__).with_name("static"), html=True))
 

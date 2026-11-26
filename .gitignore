@@ -4,3 +4,4 @@ __pycache__
 bank.db
 audit.db
 auth.db
+observer.db
