@@ -28,7 +28,7 @@ function say(text) {
 
 function controls() {
   select.disabled = save.disabled = busy || !settings;
-  copy.disabled = busy || !settings || settings.revoked || settings.level === "none";
+  copy.disabled = busy || !settings;
   copy.textContent = shareUrl.value ? "Copy observer link" : "Get observer link";
   revoke.disabled = busy || !settings || settings.revoked;
 }
@@ -47,7 +47,7 @@ async function setup() {
   try {
     showSettings(await requestObserverSettings());
     status.textContent = settings.level === "none"
-      ? "Choose Alerts only or All payments, then save to get an observer link."
+      ? "Sharing is off. You can get a link now, or save a sharing level to let someone see payments."
       : "Get your observer link, or choose a different sharing level.";
   } catch {
     status.textContent = "I could not load sharing settings. Refresh to try again.";
@@ -76,7 +76,7 @@ async function run(action) {
       403: "That chord was not right. Try again.",
       429: "Too many tries. Please wait a minute.",
     };
-    await say(error.name === "AbortError" ? "Cancelled." :
+    void say(error.name === "AbortError" ? "Cancelled." :
       messages[error.status] || "I could not complete that request. Please try again.");
   } finally {
     busy = false;
@@ -84,8 +84,8 @@ async function run(action) {
   }
 }
 
-async function verifyOwner() {
-  await say("Tap your chord to continue.");
+function verifyOwner() {
+  status.textContent = "Tap your chord to continue.";
   return captureChordSequence();
 }
 
@@ -96,13 +96,13 @@ document.getElementById("privacy-form").addEventListener("submit", (event) => {
     const result = await updateObserverSettings(level, await verifyOwner());
     showSettings(result);
     if (level !== "none") showLink(result.token);
-    await say("Sharing updated. " + labels[level] + ".");
+    void say("Sharing updated. " + labels[level] + ".");
   });
 });
 
 revoke.addEventListener("click", () => void run(async () => {
   showSettings(await revokeObserverAccess(await verifyOwner()));
-  await say("Observer access revoked.");
+  void say("Observer access revoked.");
 }));
 
 function showLink(token) {
@@ -117,25 +117,27 @@ copy.addEventListener("click", () => void run(async () => {
     // Clipboard access starts during the click, before any other wait.
     try {
       await navigator.clipboard.writeText(shareUrl.value);
-      await say("Observer link copied.");
+      void say("Observer link copied.");
     } catch {
       shareUrl.focus();
       shareUrl.select();
-      await say("Automatic copy is unavailable. Copy the selected link from the text box.");
+      void say("Automatic copy is unavailable. Copy the selected link from the text box.");
     }
     return;
   }
 
+  const revoked = "Access was revoked. Save a sharing level to create a new link.";
+  if (settings.revoked) return void say(revoked);
   const chord = await verifyOwner();
   const latest = await requestObserverSettings();
-  if (latest.revoked || latest.level === "none") {
+  if (latest.revoked) {
     showSettings(latest);
-    return say("Turn on sharing before copying an observer link.");
+    return void say(revoked);
   }
   const result = await updateObserverSettings(latest.level, chord);
   showSettings(result);
   showLink(result.token);
-  await say("Observer link ready. Press Copy observer link.");
+  void say(result.level === "none" ? "Observer link ready. Sharing is still off." : "Observer link ready.");
 }));
 
 if (new URLSearchParams(location.search).get("demo") === "1") {

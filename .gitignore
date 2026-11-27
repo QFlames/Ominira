@@ -5,3 +5,8 @@ bank.db
 audit.db
 auth.db
 observer.db
+
+*.db
+.env
+.venv
+__pycache__

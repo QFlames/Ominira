@@ -1,1 +1,2 @@
-export const APP_NAME = "Blind-Safe Banking Layer";
+export const APP_NAME = "Ominira";
+export const TAGLINE = "Your money. Your decision.";

@@ -3,12 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transfers</title>
   <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/brand.js"></script>
   <script type="module" src="./js/main.js"></script>
 </head>
 <body>
   <main aria-labelledby="app-name">
-    <h1 id="app-name"></h1>
+    <header class="brand">
+      <h1 id="app-name" class="wordmark"></h1>
+      <p class="tagline"></p>
+    </header>
     <p id="status" aria-live="polite" aria-atomic="true">Speak or type a transfer request.</p>
     <p id="ledger-warning" role="alert" aria-live="assertive"></p>
     <p id="heard" hidden></p>

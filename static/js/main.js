@@ -1,4 +1,3 @@
-import { APP_NAME } from "../config.js";
 import { watchLedger } from "./alerts.js";
 import { requestChordStatus } from "./api.js";
 import { createFlow } from "./flow.js";
@@ -26,8 +25,6 @@ if (demo) {
   setup.href = "./setup.html?demo=1";
 }
 
-document.title = APP_NAME;
-byId("app-name").textContent = APP_NAME;
 byId("speech-help").hidden = canListen;
 
 function showState(state) {
